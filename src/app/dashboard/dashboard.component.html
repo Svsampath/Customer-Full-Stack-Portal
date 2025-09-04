@@ -1,0 +1,474 @@
+<div class="dashboard-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🏢</span>
+        <h2 class="sidebar-title">Customer Portal</h2>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <h3 class="nav-section-title">Main Menu</h3>
+        <button class="nav-btn" [class.active]="activeSection === 'home'" (click)="showHome()">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-text">Home</span>
+        </button>
+        <button class="nav-btn" [class.active]="activeSection === 'dashboard'" (click)="showCustomerDashboard()">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">Dashboard</span>
+        </button>
+        <button class="nav-btn" [class.active]="activeSection === 'finance'" (click)="showFinanceSheet()">
+          <span class="nav-icon">💰</span>
+          <span class="nav-text">Finance</span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="main-header">
+      <div class="header-content">
+        <div class="page-title">
+          <h1 class="header-title">
+            {{ activeSection === 'home' ? 'Welcome Home' : activeSection === 'dashboard' ? 'Customer Dashboard' : activeSection === 'finance' ? 'Finance Management' : 'Profile' }}
+          </h1>
+          <p class="header-subtitle">
+            {{ activeSection === 'home' ? 'Manage your customer data efficiently' : activeSection === 'dashboard' ? 'View and manage customer inquiries, orders, and deliveries' : activeSection === 'finance' ? 'Track invoices, payments, and financial data' : 'Your profile information' }}
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <button class="action-btn profile-btn" (click)="showProfile()">
+            <span class="btn-icon">👤</span>
+            <span class="btn-text">Profile</span>
+          </button>
+          <button class="action-btn logout-btn" (click)="logout()">
+            <span class="btn-icon">🚪</span>
+            <span class="btn-text">Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <section *ngIf="activeSection === 'home'" class="content-section">
+        <div class="welcome-card">
+          <div class="welcome-content">
+            <h2 class="welcome-title">Welcome to Your Customer Portal</h2>
+            <p class="welcome-description">
+              Access all your customer data, manage inquiries, track orders, and monitor financial information in one centralized platform.
+            </p>
+            <div class="welcome-features">
+              <div class="feature-item">
+                <span class="feature-icon">📊</span>
+                <span class="feature-text">Dashboard Analytics</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-icon">💰</span>
+                <span class="feature-text">Financial Management</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-icon">📋</span>
+                <span class="feature-text">Order Tracking</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="activeSection === 'dashboard'" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Customer Dashboard</h2>
+          <p class="section-description">Manage and view customer data across different categories</p>
+        </div>
+
+        <div class="action-cards">
+          <button class="action-card" (click)="fetchInquiries()">
+            <div class="card-icon">📥</div>
+            <div class="card-content">
+              <h3 class="card-title">Inquiries</h3>
+              <p class="card-description">View customer inquiries</p>
+            </div>
+          </button>
+
+          <button class="action-card" (click)="fetchSalesOrders()">
+            <div class="card-icon">📝</div>
+            <div class="card-content">
+              <h3 class="card-title">Sales Orders</h3>
+              <p class="card-description">Manage sales orders</p>
+            </div>
+          </button>
+
+          <button class="action-card" (click)="fetchDeliveries()">
+            <div class="card-icon">🚚</div>
+            <div class="card-content">
+              <h3 class="card-title">Deliveries</h3>
+              <p class="card-description">Track deliveries</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="data-container">
+          <div *ngIf="activeTab === 'inquiry' && inquiryData?.length > 0" class="table-container">
+            <div class="table-header">
+              <h3 class="table-title">Customer Inquiries</h3>
+              <div class="table-actions">
+                <span class="table-count">{{ inquiryData.length }} records</span>
+                <input type="text" [(ngModel)]="filterInquiry" (ngModelChange)="filterInquiries()" placeholder="Filter inquiries..." class="filter-input">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Inquiry No</th>
+                    <th>Created On</th>
+                    <th>Created By</th>
+                    <th>Customer PO No</th>
+                    <th>Material Code</th>
+                    <th>Currency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of inquiryData">
+                    <td>{{ item.VBELN }}</td>
+                    <td>{{ item.ERDAT }}</td>
+                    <td>{{ item.ERNAM }}</td>
+                    <td>{{ item.BSTNK }}</td>
+                    <td>{{ item.MATNR }}</td>
+                    <td>{{ item.WAERK }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab === 'sales' && dashboardData?.length > 0" class="table-container">
+            <div class="table-header">
+              <h3 class="table-title">Sales Orders</h3>
+              <div class="table-actions">
+                <span class="table-count">{{ dashboardData.length }} records</span>
+                <input type="text" [(ngModel)]="filterSales" (ngModelChange)="filterSalesOrders()" placeholder="Filter sales orders..." class="filter-input">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Sales Doc</th>
+                    <th>Date</th>
+                    <th>Unit</th>
+                    <th>Material</th>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Base Unit</th>
+                    <th>Currency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of dashboardData">
+                    <td>{{ item.VBELN }}</td>
+                    <td>{{ item.ERDAT }}</td>
+                    <td>{{ item.VRKME }}</td>
+                    <td>{{ item.MATNR }}</td>
+                    <td>{{ item.ARKTX }}</td>
+                    <td>{{ item.KWMENG }}</td>
+                    <td>{{ item.MEINS }}</td>
+                    <td>{{ item.WAERK }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab === 'delivery' && dashboardData?.length > 0" class="table-container">
+            <div class="table-header">
+              <h3 class="table-title">Deliveries</h3>
+              <div class="table-actions">
+                <span class="table-count">{{ dashboardData.length }} records</span>
+                <input type="text" [(ngModel)]="filterDelivery" (ngModelChange)="filterDeliveries()" placeholder="Filter deliveries..." class="filter-input">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Delivery No</th>
+                    <th>Created On</th>
+                    <th>Material No</th>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of dashboardData">
+                    <td>{{ item.VBELN }}</td>
+                    <td>{{ item.ERDAT }}</td>
+                    <td>{{ item.MATNR }}</td>
+                    <td>{{ item.ARKTX }}</td>
+                    <td>{{ item.LFIMG }}</td>
+                    <td>{{ item.MEINS }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="dashboardData?.length === 0" class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3 class="empty-title">No Data Available</h3>
+            <p class="empty-description">No data found or failed to fetch. Please try again.</p>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="activeSection === 'finance'" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Finance Management</h2>
+          <p class="section-description">Track invoices, payments, and financial data</p>
+        </div>
+
+        <div class="action-cards">
+          <button class="action-card" (click)="fetchInvoiceDetails()">
+            <div class="card-icon">🧾</div>
+            <div class="card-content">
+              <h3 class="card-title">Invoice Details</h3>
+              <p class="card-description">View invoice information</p>
+            </div>
+          </button>
+
+          <button class="action-card" (click)="fetchPaymentsAging()">
+            <div class="card-icon">💰</div>
+            <div class="card-content">
+              <h3 class="card-title">Payments & Aging</h3>
+              <p class="card-description">Track payments and aging</p>
+            </div>
+          </button>
+
+          <button class="action-card" (click)="fetchCreditDebitMemos()">
+            <div class="card-icon">🔄</div>
+            <div class="card-content">
+              <h3 class="card-title">Credit/Debit Memos</h3>
+              <p class="card-description">Manage memos</p>
+            </div>
+          </button>
+
+          <button class="action-card" (click)="fetchOverallSales()">
+            <div class="card-icon">📊</div>
+            <div class="card-content">
+              <h3 class="card-title">Overall Sales</h3>
+              <p class="card-description">View sales summary</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="data-container">
+          <div *ngIf="activeTab === 'invoice' && invoiceData?.length > 0" class="table-container">
+            <div class="table-header">
+              <h3 class="table-title">Invoice Details</h3>
+              <div class="table-actions">
+                <span class="table-count">{{ invoiceData.length }} invoices</span>
+                <input type="text" [(ngModel)]="filterInvoice" (ngModelChange)="filterInvoices()" placeholder="Filter invoices..." class="filter-input">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Invoice Number</th>
+                    <th>Customer ID</th>
+                    <th>Name</th>
+                    <th>Street</th>
+                    <th>City</th>
+                    <th>Country</th>
+                    <th class="actions-column">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of invoiceData">
+                    <td>{{ item.INVOICE_NO }}</td>
+                    <td>{{ item.CUST_ID }}</td>
+                    <td>{{ item.NAME }}</td>
+                    <td>{{ item.STREET }}</td>
+                    <td>{{ item.CITY }}</td>
+                    <td>{{ item.COUNTRY }}</td>
+                    <td class="actions-cell">
+                      <button class="table-btn preview-btn" (click)="previewInvoice(item.INVOICE_NO)">
+                        <span class="btn-icon"></span>
+                        <span class="btn-text">Preview</span>
+                      </button>
+                      <button class="table-btn download-btn" (click)="downloadInvoice(item.INVOICE_NO)">
+                        <span class="btn-icon"></span>
+                        <span class="btn-text">Download</span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab === 'payments' && agingData?.length > 0" class="table-container">
+            <div class="table-header">
+              <h3 class="table-title">Payments & Aging</h3>
+              <div class="table-actions">
+                <span class="table-count">{{ agingData.length }} records</span>
+                <input type="text" [(ngModel)]="filterPayments" (ngModelChange)="filterPaymentsAging()" placeholder="Filter payments..." class="filter-input">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Document No</th>
+                    <th>Document Date</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Currency</th>
+                    <th>Aging</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of agingData">
+                    <td>{{ item.VBELN }}</td>
+                    <td>{{ item.FKDAT }}</td>
+                    <td>{{ item.DATS }}</td>
+                    <td>{{ item.NETWR }}</td>
+                    <td>{{ item.WAERK }}</td>
+                    <td>{{ item.AGEING }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab === 'memo' && memoData?.length > 0" class="table-container">
+            <div class="table-header">
+              <h3 class="table-title">Credit/Debit Memos</h3>
+              <div class="table-actions">
+                <span class="table-count">{{ memoData.length }} memos</span>
+                <input type="text" [(ngModel)]="filterMemos" (ngModelChange)="filterCreditDebitMemos()" placeholder="Filter memos..." class="filter-input">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Document Number</th>
+                    <th>Document Type</th>
+                    <th>Billing Date</th>
+                    <th>Net Amount</th>
+                    <th>Currency</th>
+                    <th>Sales Org</th>
+                    <th>Division</th>
+                    <th>Customer ID</th>
+                    <th>Document Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of memoData">
+                    <td>{{ item.VBELN }}</td>
+                    <td>{{ item.FKART }}</td>
+                    <td>{{ item.FKDAT }}</td>
+                    <td>{{ item.NETWR }}</td>
+                    <td>{{ item.WAERK }}</td>
+                    <td>{{ item.VKORG }}</td>
+                    <td>{{ item.SPART }}</td>
+                    <td>{{ item.KUNNR }}</td>
+                    <td>{{ item.ZDOC_TYPE_DESC }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab === 'overall' && oveData" class="summary-container">
+            <div class="summary-card">
+              <div class="summary-header">
+                <h3 class="summary-title">Overall Sales Summary</h3>
+                <div class="summary-icon">📊</div>
+              </div>
+              <div class="summary-content">
+                <div class="summary-item">
+                  <span class="summary-label">Total Count</span>
+                  <span class="summary-value">{{ oveData.TOTAL_COUNT }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Total Amount</span>
+                  <span class="summary-value">{{ oveData.TOTAL_AMOUNT }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Currency</span>
+                  <span class="summary-value">{{ oveData.CURRENCY }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab === 'invoice' && invoiceData.length === 0" class="empty-state">
+            <div class="empty-icon">🧾</div>
+            <h3 class="empty-title">No Invoices Found</h3>
+            <p class="empty-description">No invoices found for this customer.</p>
+          </div>
+
+          <div *ngIf="activeTab === 'payments' && agingData?.length === 0" class="empty-state">
+            <div class="empty-icon">💰</div>
+            <h3 class="empty-title">No Payment Data</h3>
+            <p class="empty-description">No payment data found or failed to fetch.</p>
+          </div>
+
+          <div *ngIf="activeTab === 'memo' && memoData.length === 0" class="empty-state">
+            <div class="empty-icon">🔄</div>
+            <h3 class="empty-title">No Memos Found</h3>
+            <p class="empty-description">No memos found for the customer.</p>
+          </div>
+
+          <div *ngIf="activeTab === 'overall' && (!oveData || oveData.length === 0)" class="empty-state">
+            <div class="empty-icon">📊</div>
+            <h3 class="empty-title">No Sales Data</h3>
+            <p class="empty-description">No overall sales data found for the customer.</p>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="showingProfile" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Profile Information</h2>
+          <p class="section-description">Your account details and preferences</p>
+        </div>
+
+        <div class="profile-container">
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="profile-avatar">👤</div>
+              <div class="profile-info">
+                <h3 class="profile-name">{{ profileData?.FIRSTNAME || 'User' }}</h3>
+                <p class="profile-role">Customer</p>
+              </div>
+            </div>
+            <div class="profile-details">
+              <div class="detail-item">
+                <span class="detail-label">Name</span>
+                <span class="detail-value">{{ profileData?.FIRSTNAME || 'Not available' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">City</span>
+                <span class="detail-value">{{ profileData?.CITY || 'Not available' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Country</span>
+                <span class="detail-value">{{ profileData?.COUNTRY || 'Not available' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Postal Code</span>
+                <span class="detail-value">{{ profileData?.POSTALCODE || 'Not available' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
